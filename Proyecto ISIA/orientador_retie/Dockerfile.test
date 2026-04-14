@@ -1,0 +1,16 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Copiar e instalar dependencias
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copiar todo el proyecto
+COPY . .
+
+# Comando por defecto: ejecutar las pruebas con cobertura
+CMD ["python", "-m", "pytest", "tests/", "-v", \
+     "--cov=backend", \
+     "--cov-report=term-missing", \
+     "--cov-report=html:htmlcov"]

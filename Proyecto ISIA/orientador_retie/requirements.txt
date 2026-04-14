@@ -1,0 +1,37 @@
+# ============================================================================
+# ORIENTADOR RETIE - Dependencias del Proyecto (FIXED)
+# ============================================================================
+
+# ── Framework Web Backend ──────────────────────────────────────────────────
+fastapi==0.109.2
+uvicorn[standard]==0.27.1
+python-multipart==0.0.9
+
+# ── Validación y Configuración ─────────────────────────────────────────────
+pydantic==2.6.1
+pydantic-settings==2.1.0
+
+# ── Inteligencia Artificial ────────────────────────────────────────────────
+openai==1.12.0                # Cliente oficial de OpenAI (GPT-4o Vision)
+langchain==0.1.7              # Framework para aplicaciones LLM
+langchain-openai==0.0.5       # Integración LangChain + OpenAI
+langchain-community==0.0.20   # Loaders y utilidades de la comunidad (PyPDFLoader)
+pypdf==3.17.4                 # Backend de lectura de PDF para PyPDFLoader
+
+# ── Base de Datos Vectorial (RAG) ──────────────────────────────────────────
+chromadb==0.4.24
+sentence-transformers==2.3.1
+
+# ── Frontend Interactivo ───────────────────────────────────────────────────
+streamlit==1.31.0
+
+# ── Pruebas y Calidad ──────────────────────────────────────────────────────
+pytest==7.4.4
+pytest-asyncio==0.23.4
+pytest-cov==4.1.0
+httpx==0.26.0
+
+# ── Utilidades ─────────────────────────────────────────────────────────────
+python-dotenv==1.0.1
+pillow==10.2.0
+requests==2.31.0

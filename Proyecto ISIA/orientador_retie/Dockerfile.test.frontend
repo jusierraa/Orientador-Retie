@@ -1,0 +1,22 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Solo las dependencias necesarias para probar el frontend
+# (sin chromadb, langchain, openai ni otras dependencias pesadas del backend)
+RUN pip install --no-cache-dir \
+    streamlit==1.31.0 \
+    requests==2.31.0 \
+    pillow==10.2.0 \
+    pytest==8.0.0 \
+    pytest-cov==4.1.0
+
+# Copiar solo el frontend y los tests del frontend
+COPY frontend/ ./frontend/
+COPY tests/test_frontend.py ./tests/test_frontend.py
+
+# Comando por defecto: ejecutar únicamente los tests del frontend con cobertura
+CMD ["python", "-m", "pytest", "tests/test_frontend.py", "-v", \
+     "--cov=frontend", \
+     "--cov-report=term-missing", \
+     "--cov-report=html:htmlcov"]

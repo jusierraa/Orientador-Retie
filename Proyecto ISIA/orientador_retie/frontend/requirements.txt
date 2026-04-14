@@ -1,0 +1,43 @@
+# ============================================================================
+# ORIENTADOR RETIE - Dependencias del Proyecto
+# ============================================================================
+# Descripción: Dependencias compartidas para el sistema de orientación
+#              normativa eléctrica basado en IA (RETIE Colombia)
+# Fecha: Abril 2026
+# Arquitectura: Monolito Modular con FastAPI + Streamlit + ChromaDB
+# ============================================================================
+
+# ── Framework Web Backend ──────────────────────────────────────────────────
+fastapi==0.109.2              # Framework principal para API REST
+uvicorn[standard]==0.27.1     # Servidor ASGI de alto rendimiento
+python-multipart==0.0.9       # Soporte para form-data y uploads
+
+# ── Validación y Configuración ─────────────────────────────────────────────
+pydantic==2.6.1               # Validación de datos con type hints
+pydantic-settings==2.1.0      # Gestión de configuración desde .env
+
+# ── Inteligencia Artificial ────────────────────────────────────────────────
+openai>=1.12,<2.0             # Cliente oficial de OpenAI (GPT-4o Vision)
+langchain==0.1.20             # Framework para aplicaciones LLM
+langchain-openai==0.1.6       # Integración LangChain + OpenAI
+langchain-community==0.0.38   # Loaders y utilidades de la comunidad (PyPDFLoader)
+langchain-text-splitters==0.0.2  # Text splitters para chunking de documentos
+pypdf==3.17.4                 # Backend de lectura de PDF para PyPDFLoader
+
+# ── Base de Datos Vectorial (RAG) ──────────────────────────────────────────
+chromadb==0.4.24              # Vector DB para embeddings del RETIE
+sentence-transformers==2.3.1  # Embeddings multilingües
+
+# ── Frontend Interactivo ───────────────────────────────────────────────────
+streamlit==1.31.0             # Framework para UI interactiva
+
+# ── Pruebas y Calidad ──────────────────────────────────────────────────────
+pytest==7.4.4                 # Framework de testing
+pytest-asyncio==0.23.4        # Soporte para tests async
+pytest-cov==4.1.0             # Cobertura de código
+httpx==0.26.0                 # Cliente HTTP para tests de API
+
+# ── Utilidades ─────────────────────────────────────────────────────────────
+python-dotenv==1.0.1          # Carga de variables de entorno
+pillow==10.2.0                # Procesamiento de imágenes
+requests==2.31.0              # Cliente HTTP simple

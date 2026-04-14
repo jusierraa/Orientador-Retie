@@ -1,0 +1,102 @@
+# ============================================================================
+# ORIENTADOR RETIE - Docker Compose Configuration
+# ============================================================================
+# Descripción: Orquestación de servicios para despliegue local
+# Arquitectura: Monolito Modular con 3 servicios principales
+# ============================================================================
+
+version: "3.9"
+
+services:
+  # ── Backend API (FastAPI) ─────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: orientador_retie_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app           # Hot-reload en desarrollo
+      - ./data:/app/data         # Persistencia de datos
+    environment:
+      # Cargar desde archivo .env
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ENVIRONMENT=${ENVIRONMENT:-development}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - PYTHONUNBUFFERED=1
+      - CHROMA_HOST=chromadb
+      - CHROMA_PORT=8000
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:8501}
+    env_file:
+      - .env                     # Carga automática de variables
+    depends_on:
+      chromadb:
+        condition: service_healthy
+    networks:
+      - retie_net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  # ── ChromaDB (Base de Datos Vectorial) ────────────────────────────────────
+  chromadb:
+    image: chromadb/chroma:0.4.24
+    container_name: orientador_retie_chromadb
+    ports:
+      - "8001:8000"              # Puerto externo 8001 para evitar conflicto
+    volumes:
+      - chroma_data:/chroma/chroma  # Persistencia de embeddings
+    environment:
+      - IS_PERSISTENT=TRUE
+      - ANONYMIZED_TELEMETRY=FALSE
+    networks:
+      - retie_net
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/heartbeat')"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ── Frontend (Streamlit) ──────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: orientador_retie_frontend
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./frontend:/app          # Hot-reload en desarrollo
+    environment:
+      - BACKEND_URL=http://backend:8000
+      - PYTHONUNBUFFERED=1
+    env_file:
+      - .env
+    depends_on:
+      - backend
+    networks:
+      - retie_net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+# ── Redes ──────────────────────────────────────────────────────────────────
+networks:
+  retie_net:
+    driver: bridge
+    name: orientador_retie_network
+
+# ── Volúmenes Persistentes ─────────────────────────────────────────────────
+volumes:
+  chroma_data:
+    name: orientador_retie_chroma_data
+    driver: local
